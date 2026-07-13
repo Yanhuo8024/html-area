@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI HOT 日报 · 历史归档</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--pri:#4f46e5;--pri-l:#eef2ff;--txt:#1e293b;--muted:#64748b;--brd:#e2e8f0;--r:14px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);line-height:1.6}
+.tabs{max-width:860px;margin:0 auto;padding:12px 24px 0;display:flex;align-items:flex-end;justify-content:space-between}
+.tabs-left{display:flex;gap:4px}
+.tab{background:var(--card);border:1px solid var(--brd);border-bottom:none;border-radius:10px 10px 0 0;padding:10px 20px;font-size:.88rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
+.tab:hover{color:var(--pri);background:var(--pri-l)}
+.tab.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tab-badge{background:rgba(255,255,255,.25);border-radius:100px;padding:2px 8px;font-size:.72rem;margin-left:6px}
+.tab:not(.active) .tab-badge{background:#f1f5f9;color:var(--muted)}
+.search-btn{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:8px 12px;font-size:.88rem;color:var(--muted);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px}
+.search-btn:hover{color:var(--pri);background:var(--pri-l);border-color:var(--pri)}
+.search-btn.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.search-panel{display:none;background:var(--card);border-bottom:1px solid var(--brd);box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.search-panel.active{display:block}
+.search-inner{max-width:860px;margin:0 auto;padding:16px 24px}
+.search-input-wrap{display:flex;align-items:center;gap:10px;position:relative}
+.search-input{flex:1;border:1.5px solid var(--brd);border-radius:10px;padding:10px 14px;font-size:.9rem;background:var(--bg);color:var(--txt);transition:border-color .15s}
+.search-input:focus{outline:none;border-color:var(--pri);background:var(--card)}
+.search-clear{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:6px;display:none;position:absolute;right:10px}
+.search-clear:hover{color:var(--txt)}
+.search-hint{margin-top:8px;font-size:.75rem;color:var(--muted)}
+.search-hint kbd{background:#f1f5f9;border:1px solid var(--brd);border-radius:4px;padding:1px 6px;font-size:.7rem;font-family:inherit}
+.search-results{margin-top:12px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.search-empty{text-align:center;padding:24px;color:var(--muted);font-size:.85rem}
+.search-result{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:10px 14px;cursor:pointer;transition:all .15s;display:flex;gap:10px;align-items:flex-start}
+.search-result:hover{border-color:var(--pri);background:var(--pri-l)}
+.search-result-date{flex-shrink:0;font-size:.72rem;color:var(--pri);font-weight:600;padding-top:2px}
+.search-result-content{flex:1;min-width:0}
+.search-result-title{font-size:.85rem;font-weight:700;line-height:1.3;margin-bottom:2px;color:var(--txt)}
+.search-result-snippet{font-size:.78rem;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.search-highlight{background:#fef08a;color:#854d0e;border-radius:2px;padding:0 2px}
+.panel{display:none}
+.panel.active{display:block}
+.cal-wrap{max-width:300px;margin:0 auto;padding:0 8px}
+.cal{padding:4px 0}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.cal-head h3{font-size:.72rem;font-weight:700}
+.cal-nav{display:flex;align-items:center;gap:2px}
+.cal-nav button{background:#f1f5f9;border:1px solid var(--brd);border-radius:3px;width:18px;height:18px;cursor:pointer;font-size:.65rem;display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1}
+.cal-nav button:hover{background:var(--pri);color:#fff;border-color:var(--pri)}
+.cal-today{background:var(--pri-l)!important;color:var(--pri)!important;border-color:#c7d2fe!important;font-weight:600;font-size:.58rem;padding:0 5px;width:auto!important}
+.cal-grid{display:grid;grid-template-columns:repeat(7,32px);gap:1px;justify-content:center;text-align:center}
+.cal-dow{text-align:center;font-size:.58rem;color:var(--muted);font-weight:600;padding:1px 0}
+.cal-cell{width:32px;height:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:3px;cursor:pointer;font-size:.65rem;font-weight:500;transition:all .15s;position:relative;border:1px solid transparent}
+.cal-cell:hover:not(.empty){background:#f1f5f9}
+.cal-cell.empty{pointer-events:none;cursor:default}
+.cal-cell.has{font-weight:700;color:var(--txt)}
+.cal-cell.has::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--pri)}
+.cal-cell.today{background:var(--pri-l);color:var(--pri);border-color:#c7d2fe}
+.cal-cell.today::after{background:#f59e0b}
+.cal-cell.selected{background:var(--pri);color:#fff;border-color:var(--pri)}
+.cal-cell.selected::after{background:#fff}
+.cal-count{text-align:center;margin-top:2px;font-size:.62rem;color:var(--muted)}
+.cal-count strong{color:var(--pri)}
+.date-switch{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px}
+.date-switch button{background:var(--card);border:1px solid var(--brd);border-radius:3px;padding:3px 8px;cursor:pointer;font-size:.65rem;font-weight:500;color:var(--muted);transition:all .15s}
+.date-switch button:hover:not(:disabled){background:var(--pri);color:#fff;border-color:var(--pri)}
+.date-switch button:disabled{opacity:.4;cursor:not-allowed}
+.hero{background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 50%,#a855f7 100%);color:#fff;padding:40px 24px 48px;text-align:center}
+.hero-content{max-width:860px;margin:0 auto}
+.hero h1{font-size:1.8rem;font-weight:800;margin-bottom:8px;line-height:1.3}
+.hero .date{font-size:.95rem;opacity:.9;font-weight:500}
+.hero .src{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);border-radius:100px;padding:5px 14px;font-size:.82rem;margin-top:12px;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
+.stat-chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 12px;font-size:.8rem;font-weight:500}
+.stat-chip strong{font-size:1rem;font-weight:700;margin-right:4px}
+.nav{background:var(--card);border-bottom:1px solid var(--brd);padding:0 24px;position:sticky;top:0;z-index:50;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.nav-inner{max-width:860px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-inner a{display:inline-block;padding:14px 16px;font-size:.88rem;color:var(--muted);text-decoration:none;font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.nav-inner a:hover,.nav-inner a.active{color:var(--pri);border-bottom-color:var(--pri)}
+.main{background:var(--bg);padding:32px 24px 60px}
+section{margin-bottom:36px;scroll-margin-top:60px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.sec-head h2{font-size:1.15rem;font-weight:700}
+.badge{background:var(--pri-l);color:var(--pri);border-radius:100px;padding:3px 12px;font-size:.78rem;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:8px}
+.card-top{display:flex;align-items:flex-start;gap:10px}
+.num{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0}
+.title{font-size:.98rem;font-weight:700;line-height:1.4}
+.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{background:#f1f5f9;color:var(--muted);border-radius:100px;padding:3px 10px;font-size:.7rem;font-weight:500;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.summary{font-size:.88rem;color:var(--muted);line-height:1.55;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.link{display:inline-flex;align-items:center;gap:6px;color:var(--pri);font-size:.8rem;font-weight:600;text-decoration:none}
+.anal-btn{align-self:flex-start;background:#f1f5f9;border:1px solid var(--brd);border-radius:100px;padding:4px 14px;font-size:.78rem;font-weight:600;color:var(--pri);cursor:pointer;transition:all .15s;margin-top:6px}
+.anal-btn:hover{background:var(--pri-l);border-color:#c7d2fe}
+.card-anal{font-size:.82rem;line-height:1.55}
+.card-anal>div{margin-bottom:6px}
+.card-anal>div:last-child{margin-bottom:0}
+.empty-box{background:var(--card);border:1px dashed var(--brd);border-radius:var(--r);padding:32px;text-align:center;color:var(--muted);font-size:.88rem}
+footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--brd);text-align:center;color:var(--muted);font-size:.8rem}
+footer a{color:var(--pri);text-decoration:none}
+@media(max-width:640px){.tabs{padding:12px 16px 0}.hero h1{font-size:1.3rem}.hero{padding:28px 16px 36px}.main{padding:24px 16px 48px}.grid{grid-template-columns:1fr}.cal-cell{font-size:.78rem}.tab{padding:8px 14px;font-size:.82rem}.search-btn{padding:8px 10px}.search-inner{padding:12px 16px}}
+</style>
+</head>
+<body>
+<nav class="tabs">
+  <div class="tabs-left">
+    <div class="tab active" id="tabToday" onclick="switchTab('today')">📰 今日</div>
+    <div class="tab" id="tabHistory" onclick="switchTab('history')">📅 历史<span class="tab-badge" id="tabCalBadge"></span></div>
+  </div>
+  <button class="search-btn" id="searchBtn" onclick="toggleSearch()" title="搜索 (/)">🔍 搜索</button>
+</nav>
+<div class="search-panel" id="searchPanel">
+  <div class="search-inner">
+    <div class="search-input-wrap">
+      <input type="text" class="search-input" id="searchInput" placeholder="搜索新闻标题、摘要..." autocomplete="off">
+      <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+    </div>
+    <div class="search-hint">按 <kbd>/</kbd> 聚焦 · <kbd>Esc</kbd> 关闭 · 共 <span id="totalCount">0</span> 条历史新闻</div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+<div class="panel active" id="panelToday"></div>
+<div class="panel" id="panelHistory">
+  <div class="cal-wrap">
+    <div class="cal">
+      <div class="cal-head">
+        <h3 id="calTitle">2026年7月</h3>
+        <div class="cal-nav">
+          <button id="calPrev" title="上个月">‹</button>
+          <button id="calToday" class="cal-today">今天</button>
+          <button id="calNext" title="下个月">›</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-count" id="calCount"></div>
+    </div>
+  </div>
+  <div class="date-switch">
+    <button id="prevDay">← 前一天</button>
+    <span id="dateLabel"></span>
+    <button id="nextDay">后一天 →</button>
+  </div>
+  <div id="content"></div>
+</div>
+
+<script id="newsData"></script>
+<script id="datesList"></script>
+<script id="analysisData"></script>
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
+  document.getElementById('panel'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
+  if (tab === 'history' && !window._calInitialized) { renderCalendar(); renderDay(); window._calInitialized = true; }
+}
+
+function toggleSearch() {
+  var panel = document.getElementById('searchPanel');
+  var input = document.getElementById('searchInput');
+  var btn = document.getElementById('searchBtn');
+  var isActive = panel.classList.contains('active');
+  if (isActive) {
+    panel.classList.remove('active');
+    btn.classList.remove('active');
+  } else {
+    panel.classList.add('active');
+    btn.classList.add('active');
+    setTimeout(function(){ input.focus(); }, 100);
+  }
+}
+
+function clearSearch() {
+  var input = document.getElementById('searchInput');
+  input.value = '';
+  document.getElementById('searchClear').style.display = 'none';
+  document.getElementById('searchResults').innerHTML = '';
+  input.focus();
+}
+
+function highlightText(text, keyword) {
+  if (!keyword) return text;
+  var kw = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  var regex = new RegExp('(' + kw + ')', 'gi');
+  return text.replace(regex, '<span class="search-highlight">$1</span>');
+}
+
+function searchNews(keyword) {
+  var results = [];
+  var kw = keyword.toLowerCase().trim();
+  if (!kw) return results;
+  for (var date in NEWS_DATA) {
+    if (!NEWS_DATA.hasOwnProperty(date)) continue;
+    var sections = NEWS_DATA[date].sections || [];
+    for (var i = 0; i < sections.length; i++) {
+      var items = sections[i].items || [];
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j];
+        var titleMatch = it.title.toLowerCase().indexOf(kw) !== -1;
+        var summaryMatch = (it.summary || '').toLowerCase().indexOf(kw) !== -1;
+        if (titleMatch || summaryMatch) {
+          var snippet = (it.summary || '').slice(0, 100);
+          results.push({
+            date: date,
+            title: it.title,
+            snippet: snippet,
+            sourceName: it.sourceName,
+            sourceUrl: it.sourceUrl,
+            section: sections[i].label,
+            idx: j
+          });
+        }
+      }
+    }
+  }
+  return results;
+}
+
+function doSearch() {
+  var input = document.getElementById('searchInput');
+  var keyword = input.value.trim();
+  var clearBtn = document.getElementById('searchClear');
+  var resultsEl = document.getElementById('searchResults');
+  if (!keyword) { clearBtn.style.display = 'none'; resultsEl.innerHTML = ''; return; }
+  clearBtn.style.display = 'block';
+  var results = searchNews(keyword);
+  if (!results.length) {
+    resultsEl.innerHTML = '<div class="search-empty">没有找到与 "' + keyword + '" 相关的新闻</div>';
+    return;
+  }
+  var html = '<div style="font-size:.75rem;color:var(--muted);margin-bottom:6px">找到 <strong>' + results.length + '</strong> 条结果</div>';
+  for (var i = 0; i < Math.min(results.length, 30); i++) {
+    var r = results[i];
+    html += '<div class="search-result" data-date="' + r.date + '">'+
+      '<div class="search-result-date">' + r.date.slice(5) + '</div>'+
+      '<div class="search-result-content">'+
+      '<div class="search-result-title">' + highlightText(r.title, keyword) + '</div>'+
+      '<div class="search-result-snippet">' + highlightText(r.snippet, keyword) + '</div>'+
+      '</div></div>';
+  }
+  if (results.length > 30) {
+    html += '<div style="text-align:center;padding:8px;font-size:.75rem;color:var(--muted)">还有 ' + (results.length - 30) + ' 条结果，请细化关键词</div>';
+  }
+  resultsEl.innerHTML = html;
+  resultsEl.querySelectorAll('.search-result').forEach(function(el) {
+    el.onclick = function() {
+      var date = el.dataset.date;
+      clearSearch();
+      document.getElementById('searchPanel').classList.remove('active');
+      document.getElementById('searchBtn').classList.remove('active');
+      switchTab('history');
+      selectedDate = date;
+      if (!window._calInitialized) { renderCalendar(); renderDay(); window._calInitialized = true; }
+      // Jump to month of that date
+      var parts = date.split('-');
+      currentYear = +parts[0];
+      currentMonth = +parts[1] - 1;
+      renderCalendar();
+      renderDay();
+    };
+  });
+}
+
+var searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('input', doSearch);
+document.addEventListener('keydown', function(e) {
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    var tag = e.target.tagName.toLowerCase();
+    if (tag !== 'input' && tag !== 'textarea') {
+      e.preventDefault();
+      if (!document.getElementById('searchPanel').classList.contains('active')) toggleSearch();
+    }
+  }
+  if (e.key === 'Escape' && document.getElementById('searchPanel').classList.contains('active')) {
+    toggleSearch();
+  }
+});
+(function(){
+  var NEWS_DATA; var DATES; var LATEST; var ANALYSIS_DATA;
+  var currentMonth, currentYear, selectedDate;
+  try {
+    NEWS_DATA = JSON.parse(document.getElementById('newsData').textContent);
+    DATES = JSON.parse(document.getElementById('datesList').textContent);
+    ANALYSIS_DATA = JSON.parse(document.getElementById('analysisData').textContent);
+    LATEST = DATES[0];
+    var now = new Date();
+    currentMonth = now.getMonth();
+    currentYear = now.getFullYear();
+    selectedDate = LATEST;
+    var total = 0;
+    for (var k in NEWS_DATA) { total += NEWS_DATA[k].sections.reduce(function(s,x){return s+x.items.length;},0); }
+    document.getElementById('totalCount').textContent = total;
+  } catch(e) { return; }
+
+  var pad = function(n){return n<10?'0'+n:''+n;};
+  var toKey = function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+  var monthLabel = (y,m) => y+'年'+(m+1)+'月';
+
+  function bindAnalysis(root) {
+    (root||document).querySelectorAll('.anal-btn').forEach(function(btn){
+      btn.onclick = function(){
+        var panel = btn.nextElementSibling;
+        if (!panel) return;
+        var show = panel.style.display === 'none';
+        panel.style.display = show ? 'block' : 'none';
+        btn.textContent = show ? '💡 AI 解读 ▴' : '💡 AI 解读 ▾';
+      };
+    });
+  }
+
+  function renderDayHTML(data, dateLabel) {
+    var analysisDay = ANALYSIS_DATA[dateLabel] || {};
+    var sectionsHtml = (data.sections||[]).map(function(sec) {
+      var label = sec.label;
+      var items = sec.items||[];
+      if (!items.length) {
+        return '<section id="'+label+'"><div class="sec-head"><h2>'+label+'</h2><span class="badge">0 条</span></div><div class="empty-box">本期暂无 '+label+' 内容</div></section>';
+      }
+      var idx = 0;
+      var cards = items.map(function(it) {
+        idx++;
+        var analysis = analysisDay[it.title] || null;
+        var btnHtml = '';
+        if (analysis) {
+          btnHtml = '<button class="anal-btn">💡 AI 解读 ▾</button>'+
+            '<div class="card-anal" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0">'+
+            '<div style="font-weight:600;font-size:.82rem;color:#4f46e5;margin-bottom:6px">💡 通俗解读</div>'+
+            '<div style="margin-bottom:6px"><div style="font-size:.78rem;font-weight:600;color:#64748b">📌 核心要点</div><div style="font-size:.82rem;color:#374151;line-height:1.55">'+analysis.core+'</div></div>'+
+            '<div style="margin-bottom:6px"><div style="font-size:.78rem;font-weight:600;color:#64748b">🔍 背景原因</div><div style="font-size:.82rem;color:#374151;line-height:1.55">'+analysis.why+'</div></div>'+
+            '<div><div style="font-size:.78rem;font-weight:600;color:#64748b">⚡ 潜在影响</div><div style="font-size:.82rem;color:#374151;line-height:1.55">'+analysis.impact+'</div></div>'+
+            '</div>';
+        }
+        return '<div class="card">'+
+          '<div class="card-top"><div class="num">'+idx+'</div><div class="title">'+it.title+'</div></div>'+
+          '<div class="meta"><span class="chip" title="'+it.sourceName+'">'+it.sourceName.slice(0,20)+'</span></div>'+
+          '<p class="summary">'+it.summary.slice(0, 60)+'</p>'+
+          btnHtml+
+          '<a class="link" href="'+it.sourceUrl+'" target="_blank" rel="noopener noreferrer">阅读全文 <span>→</span></a>'+
+          '</div>';
+      }).join('');
+      return '<section id="'+label+'"><div class="sec-head"><h2>'+label+'</h2><span class="badge">'+items.length+' 条</span></div><div class="grid">'+cards+'</div></section>';
+    }).join('');
+
+    var total = data.sections.reduce(function(s,sec){return s+(sec.items||[]).length;},0);
+    var stats = ['<div class="stat-chip"><strong>'+total+'</strong> 今日精选</div>'];
+    var nav = [];
+    for (var i=0;i<data.sections.length;i++) {
+      var sec = data.sections[i];
+      stats.push('<div class="stat-chip">'+sec.label+' <strong>'+(sec.items||[]).length+'</strong></div>');
+      nav.push('<a href="#'+sec.label+'">'+sec.label+' ('+(sec.items||[]).length+')</a>');
+    }
+    var ws = new Date(data.windowStart); var we = new Date(data.windowEnd);
+    var toBJ = function(d){ var b = new Date(d.getTime()+8*3600000); return b.toISOString().slice(0,16).replace('T',' '); };
+    var lead = data.leadTitle || 'AI HOT 日报';
+    var analysisNotice = '';
+    if (Object.keys(analysisDay).length > 0)
+      analysisNotice = '<div style="margin-top:8px;font-size:.78rem;color:rgba(255,255,255,.75)">💡 本期 '+Object.keys(analysisDay).length+' 条新闻配有通俗解读</div>';
+
+    return '<header class="hero"><div class="hero-content">'+
+      '<h1>🤖 '+lead+'</h1>'+
+      '<div class="date">'+dateLabel+'</div>'+
+      '<div class="src">数据源 · aihot.virxact.com</div>'+
+      '<div class="stats">'+stats.join('')+'</div>'+
+      analysisNotice+
+      '</div></header>'+
+      '<nav class="nav"><div class="nav-inner">'+nav.join('')+'</div></nav>'+
+      '<main class="main" style="background:var(--bg)">'+sectionsHtml+
+      '<footer><p>共 <strong>'+total+'</strong> 条 · AI HOT · 窗口 '+toBJ(ws)+' ~ '+toBJ(we)+' (北京时间) · <a href="https://aihot.virxact.com" target="_blank">源站</a></p></footer>'+
+      '</main>';
+  }
+
+  function renderInto(container, dateLabel, data, scrollRoot) {
+    container.innerHTML = renderDayHTML(data, dateLabel);
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting) {
+        (scrollRoot||document).querySelectorAll('.nav a').forEach(function(l){l.classList.remove('active');});
+        var i = Array.from((scrollRoot||document).querySelectorAll('section')).indexOf(e.target);
+        if ((scrollRoot||document).querySelectorAll('.nav a')[i]) (scrollRoot||document).querySelectorAll('.nav a')[i].classList.add('active');
+      }});
+    },{rootMargin:'-80px 0px -60% 0px'});
+    container.querySelectorAll('section').forEach(function(s){io.observe(s);});
+    bindAnalysis(container);
+  }
+
+  window.renderToday = function() {
+    var data = NEWS_DATA[LATEST];
+    var panel = document.getElementById('panelToday');
+    if (!data) { panel.innerHTML = '<div class="layout"><div class="empty-box">今日日报尚未生成<br><small>请稍后再来，或切换到「历史」标签查看往期</small></div></div>'; return; }
+    renderInto(panel, LATEST, data);
+  };
+
+  window.renderCalendar = function() {
+    document.getElementById('calTitle').textContent = monthLabel(currentYear, currentMonth);
+    var grid = document.getElementById('calGrid');
+    var days = ['日','一','二','三','四','五','六'];
+    var html = days.map(function(d){return '<div class="cal-dow">'+d+'</div>';}).join('');
+    var first = new Date(currentYear, currentMonth, 1);
+    var totalDays = new Date(currentYear, currentMonth+1, 0).getDate();
+    var startDow = first.getDay();
+    for (var i=0;i<startDow;i++) html += '<div class="cal-cell empty"></div>';
+    var today = new Date(); today.setHours(0,0,0,0);
+    for (var d=1; d<=totalDays; d++) {
+      var dt = new Date(currentYear, currentMonth, d);
+      var key = toKey(dt);
+      var has = NEWS_DATA[key] !== undefined;
+      var isToday = dt.getTime() === today.getTime();
+      var isSel  = key === selectedDate;
+      var cls = 'cal-cell';
+      if (has) cls += ' has';
+      if (isToday) cls += ' today';
+      if (isSel) cls += ' selected';
+      html += '<div class="'+cls+'" data-key="'+key+'">'+d+'</div>';
+    }
+    grid.innerHTML = html;
+    var cnt=0; DATES.forEach(function(k){var p=k.split('-');if(+p[0]===currentYear&&+p[1]===currentMonth+1)cnt++;});
+    document.getElementById('calCount').innerHTML = cnt > 0 ? '本月共 <strong>'+cnt+'</strong> 期日报' : '本月暂无日报';
+    grid.querySelectorAll('.cal-cell[data-key]').forEach(function(c) {
+      c.addEventListener('click', function() { if (NEWS_DATA[c.dataset.key] !== undefined) selectDate(c.dataset.key); });
+    });
+  };
+
+  function selectDate(key) { selectedDate = key; renderCalendar(); renderDay(); }
+
+  window.renderDay = function() {
+    var data = NEWS_DATA[selectedDate];
+    var content = document.getElementById('content');
+    document.getElementById('dateLabel').textContent = selectedDate;
+    if (!data) {
+      content.innerHTML = '<div class="layout"><div class="empty-box">该日期暂无日报数据<br><small>请选择日历中带圆点的日期查看</small></div></div>';
+      return;
+    }
+    renderInto(content, selectedDate, data);
+  };
+
+  document.getElementById('calPrev').onclick = function(){ if (currentMonth===0){currentMonth=11;currentYear--;}else currentMonth--; renderCalendar(); };
+  document.getElementById('calNext').onclick = function(){ if (currentMonth===11){currentMonth=0;currentYear++;}else currentMonth++; renderCalendar(); };
+  document.getElementById('calToday').onclick = function(){ var t=new Date(); currentYear=t.getFullYear(); currentMonth=t.getMonth(); selectedDate=LATEST; renderCalendar(); renderDay(); };
+  document.getElementById('prevDay').onclick = function(){ var i=DATES.indexOf(selectedDate); if (i<DATES.length-1){selectedDate=DATES[i+1]; renderCalendar(); renderDay();} };
+  document.getElementById('nextDay').onclick = function(){ var i=DATES.indexOf(selectedDate); if (i>0){selectedDate=DATES[i-1]; renderCalendar(); renderDay();} };
+
+  document.getElementById('tabCalBadge').textContent = DATES.length + '天';
+
+  renderToday();
+})();
+</script>
+</body>
+</html>
